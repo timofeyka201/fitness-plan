@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Персональный план</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #c8f135;
+    --accent2: #f1a035;
+    --accent3: #35c8f1;
+    --text: #f0f0f0;
+    --muted: #888;
+    --danger: #f14035;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0d0d0d 0%, #111 50%, #0a1a00 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 32px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,241,53,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 8vw, 72px);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    padding: 16px 28px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    padding: 32px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .section.active { display: block; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+  }
+
+  /* MACROS BAR */
+  .macros-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 600px) { .macros-grid { grid-template-columns: repeat(2,1fr); } }
+  .macro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .macro-card .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+  }
+  .macro-card .unit { font-size: 12px; color: var(--muted); }
+  .macro-card .name { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .c-kcal .val { color: var(--accent); }
+  .c-prot .val { color: var(--accent3); }
+  .c-fat .val { color: var(--accent2); }
+  .c-carb .val { color: #f135c8; }
+
+  /* DAY SELECTOR */
+  .day-selector {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .day-btn {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-btn:hover { border-color: var(--accent); color: var(--text); }
+  .day-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+
+  /* MEAL CARD */
+  .meals-list { display: flex; flex-direction: column; gap: 12px; }
+  .meal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .meal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .meal-header:hover { background: var(--surface2); }
+  .meal-type {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+  .meal-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .meal-kcal {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+  }
+  .meal-kcal span { font-size: 11px; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .meal-body { padding: 16px; display: none; }
+  .meal-body.open { display: block; }
+  .ingredients { list-style: none; margin-bottom: 12px; }
+  .ingredients li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ingredients li:last-child { border-bottom: none; }
+  .ing-amount { color: var(--muted); font-size: 13px; }
+  .macros-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .macros-row span { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .dot-p { background: var(--accent3); }
+  .dot-f { background: var(--accent2); }
+  .dot-c { background: #f135c8; }
+  .prep-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    background: var(--surface2);
+    padding: 8px 10px;
+    border-radius: 4px;
+    border-left: 2px solid var(--accent);
+  }
+
+  /* WORKOUT */
+  .workout-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .wd-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .wd-day {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+    min-width: 40px;
+  }
+  .wd-title { font-size: 16px; font-weight: 500; }
+  .wd-badge {
+    margin-left: auto;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .badge-strength { background: rgba(200,241,53,0.15); color: var(--accent); border: 1px solid rgba(200,241,53,0.3); }
+  .badge-cardio { background: rgba(53,200,241,0.15); color: var(--accent3); border: 1px solid rgba(53,200,241,0.3); }
+  .badge-rest { background: rgba(136,136,136,0.1); color: var(--muted); border: 1px solid var(--border); }
+  .exercise-list { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .exercise-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .ex-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--accent);
+    min-width: 24px;
+    line-height: 1.2;
+  }
+  .ex-info { flex: 1; }
+  .ex-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+  .ex-detail { font-size: 12px; color: var(--muted); }
+  .ex-target {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent2);
+  }
+
+  /* ALLERGY BANNER */
+  .allergy-banner {
+    background: rgba(241,64,53,0.1);
+    border: 1px solid rgba(241,64,53,0.3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+  }
+  .allergy-icon { font-size: 18px; flex-shrink: 0; }
+  .allergy-text { color: #f09090; }
+
+  /* INFO CARDS */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 500px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+  }
+  .info-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .info-card p, .info-card li { font-size: 13px; color: #ccc; line-height: 1.7; }
+  .info-card ul { padding-left: 16px; }
+
+  /* PROGRESS BAR */
+  .macro-bar { margin-bottom: 10px; }
+  .macro-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .bar-track { background: var(--surface2); border-radius: 99px; height: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+  .toggle-icon { font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+  .meal-header.open .toggle-icon { transform: rotate(180deg); }
+
+  @media (max-width: 600px) {
+    .hero { padding: 32px 20px; }
+    .section { padding: 20px 16px; }
+    .hero-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Персональный план · 7 дней</div>
+  <h1>ПЛАН<br><span>ПИТАНИЯ</span><br>И ТРЕНИРОВОК</h1>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-val">17</div><div class="stat-label">Лет</div></div>
+    <div class="stat-item"><div class="stat-val">170 см</div><div class="stat-label">Рост</div></div>
+    <div class="stat-item"><div class="stat-val">58.5 кг</div><div class="stat-label">Вес</div></div>
+    <div class="stat-item"><div class="stat-val">12.8%</div><div class="stat-label">% жира</div></div>
+    <div class="stat-item"><div class="stat-val">2300</div><div class="stat-label">Ккал/день</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('nutrition')">🥗 Питание</button>
+  <button class="tab-btn" onclick="switchTab('workout')">💪 Тренировки</button>
+  <button class="tab-btn" onclick="switchTab('info')">📊 О плане</button>
+</div>
+
+<!-- ============ NUTRITION ============ -->
+<div id="tab-nutrition" class="section active">
+
+  <div class="allergy-banner">
+    <div class="allergy-icon">⚠️</div>
+    <div class="allergy-text"><strong>Аллергия (анафилаксия):</strong> все блюда полностью без молочных белков и орехов. Всегда проверяй состав покупных продуктов (хлеб, соусы, консервы) на наличие скрытых аллергенов.</div>
+  </div>
+
+  <div class="macros-grid">
+    <div class="macro-card c-kcal"><div class="val">2300</div><div class="unit">ккал</div><div class="name">Калории</div></div>
+    <div class="macro-card c-prot"><div class="val">160</div><div class="unit">г</div><div class="name">Белок</div></div>
+    <div class="macro-card c-fat"><div class="val">65</div><div class="unit">г</div><div class="name">Жиры</div></div>
+    <div class="macro-card c-carb"><div class="val">250</div><div class="unit">г</div><div class="name">Углеводы</div></div>
+  </div>
+
+  <div class="day-selector" id="daySelector"></div>
+
+  <div id="mealsContainer"></div>
+</div>
+
+<!-- ============ WORKOUT ============ -->
+<div id="tab-workout" class="section">
+  <div class="section-title">ПРОГРАММА ТРЕНИРОВОК</div>
+  <div class="section-sub">Возврат после 2-недельного перерыва · 3 силовых + 2 кардио (падел-теннис) · Акцент на технике</div>
+
+  <div id="workoutContainer"></div>
+</div>
+
+<!-- ============ INFO ============ -->
+<div id="tab-info" class="section">
+  <div class="section-title">О ПЛАНЕ</div>
+  <div class="section-sub">Рекомпозиция тела: одновременное сжигание жира и набор мышц</div>
+
+  <div style="margin-bottom:24px;">
+    <div class="macro-bar">
+      <div class="macro-bar-label"><span>Белок (160 г)</span><span>28%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:28%;background:var(--accent3)"></div></div>
+    </div>
+    <div class="macro-bar">
+      <div class="macro-bar-label"><span>Жиры (65 г)</span><span>25%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--accent2)"></div></div>
+    </div>
+    <div class="macro-bar">
+      <div class="macro-bar-label"><span>Углеводы (250 г)</span><span>47%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:47%;background:#f135c8"></div></div>
+    </div>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>Почему такие калории?</h3>
+      <p>Твой TDEE ≈ 2 510 ккал/день (BMR × 1.55). Дефицит ~210 ккал создаёт мягкое похудение без потери мышц. В 17 лет организм хорошо реагирует на рекомпозицию — можно одновременно сжигать жир и строить мышцы.</p>
+    </div>
+    <div class="info-card">
+      <h3>Почему много белка?</h3>
+      <p>160 г = 2.7 г/кг веса. Повышенный белок при дефиците калорий — главная защита мышц от разрушения. Также белок увеличивает термогенез и снижает голод.</p>
+    </div>
+    <div class="info-card">
+      <h3>Возврат к тренировкам</h3>
+      <p>После 2 недель перерыва мышцы сохранили «мышечную память». Первые 1-2 недели — снизь рабочие веса на 10-15%, акцент на технике. Полное восстановление показателей через 2-3 недели.</p>
+    </div>
+    <div class="info-card">
+      <h3>Аллергия и питание</h3>
+      <ul>
+        <li>Вся молочная замена — рисовое/кокосовое молоко</li>
+        <li>Белок из яиц, курицы, рыбы, говядины, бобовых</li>
+        <li>Всегда читай этикетки: «может содержать следы»</li>
+        <li>Держи эпинефрин (EpiPen) при себе</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Советы по питанию</h3>
+      <ul>
+        <li>Готовь большими порциями на 2-3 дня вперёд</li>
+        <li>Заморозь куриные грудки порциями по 150 г</li>
+        <li>Яйца — самый быстрый источник белка</li>
+        <li>Фрукты — основные перекусы (бананы, яблоки, апельсины)</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Ожидаемый результат</h3>
+      <ul>
+        <li>Потеря жира: 0.5-1 кг/мес</li>
+        <li>Прирост мышц: 1-2 кг/мес (при твоём возрасте и уровне)</li>
+        <li>Улучшение рельефа заметно через 6-8 недель</li>
+        <li>Рост силовых показателей каждые 1-2 недели</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="info-card" style="margin-bottom:16px">
+    <h3>Важные напоминания</h3>
+    <p style="margin-bottom:8px">🔴 Тебе 17 лет — продолжай расти! Не урезай калории ниже 2 100 ккал. Полноценный сон (8-9 часов) — часть тренировочного процесса. При любых симптомах аллергической реакции немедленно используй эпинефрин и вызывай скорую.</p>
+    <p>💧 Вода: минимум 2.5 л в день, в тренировочные дни — 3+ л.</p>
+  </div>
+</div>
+
+<script>
+const days = [
+  {
+    name: "ПН",
+    full: "Понедельник",
+    meals: [
+      {
+        type: "Завтрак · 7:00",
+        name: "Овсянка на воде с бананом + яйца",
+        kcal: 520,
+        macros: {p:32, f:16, c:62},
+        ingredients: [
+          {name: "Овсяные хлопья", amount: "80 г"},
+          {name: "Банан", amount: "1 шт (120 г)"},
+          {name: "Яйца варёные", amount: "3 шт"},
+          {name: "Мёд", amount: "1 ч.л."},
+        ],
+        prep: "Залей овсянку кипятком на 5 мин. Яйца вари 7 мин. Нарежь банан в кашу."
+      },
+      {
+        type: "Перекус · 10:30",
+        name: "Яблоко + консервированный тунец",
+        kcal: 210,
+        macros: {p:22, f:3, c:22},
+        ingredients: [
+          {name: "Яблоко", amount: "1 шт"},
+          {name: "Тунец в собственном соку", amount: "½ банки (85 г)"},
+        ],
+        prep: "Открой банку, слей жидкость. Съешь с яблоком."
+      },
+      {
+        type: "Обед · 13:00",
+        name: "Куриная грудка с рисом и овощами",
+        kcal: 620,
+        macros: {p:52, f:10, c:78},
+        ingredients: [
+          {name: "Куриная грудка", amount: "200 г"},
+          {name: "Рис белый (сухой вес)", amount: "80 г"},
+          {name: "Брокколи/огурец/помидор", amount: "150 г"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+          {name: "Соль, специи", amount: "по вкусу"},
+        ],
+        prep: "Курицу обжарь или запеки 15-20 мин. Рис свари за 15 мин. Овощи нарежь свежими."
+      },
+      {
+        type: "Перекус · 16:00",
+        name: "Банан + яйца варёные",
+        kcal: 250,
+        macros: {p:14, f:10, c:28},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "2 шт"},
+        ],
+        prep: "Яйца свари заранее. 2 минуты."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Лосось с гречкой и салатом",
+        kcal: 580,
+        macros: {p:42, f:22, c:48},
+        ingredients: [
+          {name: "Лосось/горбуша", amount: "180 г"},
+          {name: "Гречка (сухой вес)", amount: "70 г"},
+          {name: "Огурец, листья салата", amount: "100 г"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+          {name: "Лимонный сок", amount: "½ лимона"},
+        ],
+        prep: "Рыбу обжарь 4-5 мин с каждой стороны. Гречку свари 15 мин. Салат нарежь."
+      },
+      {
+        type: "Перекус · 21:30",
+        name: "Апельсин + консервированный тунец",
+        kcal: 120,
+        macros: {p:16, f:1, c:12},
+        ingredients: [
+          {name: "Апельсин", amount: "1 шт"},
+          {name: "Тунец в собственном соку", amount: "½ банки (85 г)"},
+        ],
+        prep: "Быстрый протеиновый перекус перед сном."
+      },
+    ]
+  },
+  {
+    name: "ВТ",
+    full: "Вторник",
+    meals: [
+      {
+        type: "Завтрак · 7:00",
+        name: "Яичница (4 яйца) с хлебом и авокадо",
+        kcal: 540,
+        macros: {p:28, f:30, c:36},
+        ingredients: [
+          {name: "Яйца", amount: "4 шт"},
+          {name: "Хлеб (без молока)", amount: "2 куска"},
+          {name: "Авокадо", amount: "½ шт"},
+          {name: "Помидор", amount: "1 шт"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Яичница за 5 мин. Авокадо размни вилкой на хлеб."
+      },
+      {
+        type: "Перекус · 10:30",
+        name: "Банан + консервированная скумбрия",
+        kcal: 230,
+        macros: {p:18, f:10, c:22},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Скумбрия консервированная", amount: "100 г"},
+        ],
+        prep: "Открой банку, слей масло. 1 минута."
+      },
+      {
+        type: "Обед · 13:00",
+        name: "Говяжий фарш с макаронами и томатом",
+        kcal: 640,
+        macros: {p:48, f:18, c:72},
+        ingredients: [
+          {name: "Говяжий фарш (нежирный)", amount: "200 г"},
+          {name: "Макароны (сухой вес)", amount: "80 г"},
+          {name: "Томатная паста", amount: "2 ст.л."},
+          {name: "Лук, чеснок", amount: "по вкусу"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Обжарь фарш с луком 10 мин. Добавь томатную пасту. Свари макароны."
+      },
+      {
+        type: "Перекус · 16:00",
+        name: "Яблоко + варёные яйца",
+        kcal: 200,
+        macros: {p:14, f:10, c:16},
+        ingredients: [
+          {name: "Яблоко", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "2 шт"},
+        ],
+        prep: "Заготовь яйца с вечера."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Куриная грудка с картофелем и зеленью",
+        kcal: 560,
+        macros: {p:46, f:8, c:68},
+        ingredients: [
+          {name: "Куриная грудка", amount: "200 г"},
+          {name: "Картофель", amount: "250 г"},
+          {name: "Зелень (укроп, петрушка)", amount: "пучок"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Запеки курицу и картофель вместе при 200°C — 25 мин."
+      },
+      {
+        type: "Перекус · 21:30",
+        name: "Апельсин + 2 яйца",
+        kcal: 180,
+        macros: {p:14, f:10, c:14},
+        ingredients: [
+          {name: "Апельсин", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "2 шт"},
+        ],
+        prep: "Быстрый перекус."
+      },
+    ]
+  },
+  {
+    name: "СР",
+    full: "Среда",
+    meals: [
+      {
+        type: "Завтрак · 7:00",
+        name: "Овсянка на воде + 3 яйца + мандарины",
+        kcal: 510,
+        macros: {p:30, f:14, c:64},
+        ingredients: [
+          {name: "Овсянка", amount: "80 г"},
+          {name: "Яйца варёные", amount: "3 шт"},
+          {name: "Мандарины/апельсины", amount: "2 шт"},
+          {name: "Мёд", amount: "1 ч.л."},
+        ],
+        prep: "Как понедельник. Фрукты рядом."
+      },
+      {
+        type: "Перекус · 10:30",
+        name: "Банан + тунец",
+        kcal: 210,
+        macros: {p:22, f:2, c:24},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Тунец в собственном соку", amount: "½ банки"},
+        ],
+        prep: "1 минута."
+      },
+      {
+        type: "Обед · 13:00",
+        name: "Рис с куриными бёдрами (без кожи) и овощами",
+        kcal: 630,
+        macros: {p:50, f:14, c:76},
+        ingredients: [
+          {name: "Куриные бёдра без кожи", amount: "200 г"},
+          {name: "Рис", amount: "80 г"},
+          {name: "Болгарский перец, огурец", amount: "150 г"},
+          {name: "Соевый соус (без глютена)", amount: "1 ст.л."},
+        ],
+        prep: "Бёдра запеки 25 мин при 190°C. Рис свари. Овощи нарежь."
+      },
+      {
+        type: "Перекус · 16:00",
+        name: "Яблоко + яйца",
+        kcal: 200,
+        macros: {p:14, f:10, c:16},
+        ingredients: [
+          {name: "Яблоко", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "2 шт"},
+        ],
+        prep: "Из заготовленных с вечера."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Лосось с гречкой и огурцом",
+        kcal: 580,
+        macros: {p:42, f:22, c:48},
+        ingredients: [
+          {name: "Лосось", amount: "180 г"},
+          {name: "Гречка", amount: "70 г"},
+          {name: "Огурец", amount: "1 шт"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Аналогично понедельнику."
+      },
+      {
+        type: "Перекус · 21:30",
+        name: "Консервированный тунец + апельсин",
+        kcal: 170,
+        macros: {p:20, f:2, c:16},
+        ingredients: [
+          {name: "Тунец в собственном соку", amount: "½ банки"},
+          {name: "Апельсин", amount: "1 шт"},
+        ],
+        prep: "Быстро."
+      },
+    ]
+  },
+  {
+    name: "ЧТ",
+    full: "Четверг",
+    meals: [
+      {
+        type: "Завтрак · 7:00",
+        name: "Гречка с яйцами и помидором",
+        kcal: 490,
+        macros: {p:30, f:14, c:58},
+        ingredients: [
+          {name: "Гречка", amount: "70 г"},
+          {name: "Яйца", amount: "3 шт"},
+          {name: "Помидор", amount: "1 шт"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Гречку свари вечером заранее. Утром разогрей + быстрая яичница."
+      },
+      {
+        type: "Перекус · 10:30",
+        name: "Банан + скумбрия",
+        kcal: 240,
+        macros: {p:18, f:10, c:24},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Скумбрия консервированная", amount: "100 г"},
+        ],
+        prep: "1-2 минуты."
+      },
+      {
+        type: "Обед · 13:00",
+        name: "Куриная грудка с бурым рисом и салатом",
+        kcal: 620,
+        macros: {p:52, f:10, c:76},
+        ingredients: [
+          {name: "Куриная грудка", amount: "200 г"},
+          {name: "Бурый рис", amount: "80 г"},
+          {name: "Огурец, зелень, оливковое масло", amount: "150 г + 1 ч.л."},
+        ],
+        prep: "Стандартный обед. Бурый рис вари 25 мин."
+      },
+      {
+        type: "Перекус · 16:00",
+        name: "Яблоко + варёные яйца",
+        kcal: 200,
+        macros: {p:14, f:10, c:16},
+        ingredients: [
+          {name: "Яблоко", amount: "1 шт"},
+          {name: "Яйца", amount: "2 шт"},
+        ],
+        prep: "Из заготовленных."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Говяжий фарш с картофелем и овощами",
+        kcal: 600,
+        macros: {p:44, f:20, c:62},
+        ingredients: [
+          {name: "Говяжий фарш", amount: "200 г"},
+          {name: "Картофель", amount: "200 г"},
+          {name: "Лук, морковь", amount: "по 1 шт"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Поджарь фарш с луком, добавь нарезанный картофель, налей немного воды, туши 20 мин."
+      },
+      {
+        type: "Перекус · 21:30",
+        name: "Тунец + апельсин",
+        kcal: 150,
+        macros: {p:18, f:1, c:14},
+        ingredients: [
+          {name: "Тунец в собственном соку", amount: "½ банки"},
+          {name: "Апельсин", amount: "1 шт"},
+        ],
+        prep: "Быстро."
+      },
+    ]
+  },
+  {
+    name: "ПТ",
+    full: "Пятница",
+    meals: [
+      {
+        type: "Завтрак · 7:00",
+        name: "Овсянка с яблоком и корицей + 3 яйца",
+        kcal: 520,
+        macros: {p:30, f:14, c:66},
+        ingredients: [
+          {name: "Овсяные хлопья", amount: "80 г"},
+          {name: "Яблоко тёртое", amount: "1 шт"},
+          {name: "Корица", amount: "щепотка"},
+          {name: "Яйца варёные", amount: "3 шт"},
+          {name: "Мёд", amount: "1 ч.л."},
+        ],
+        prep: "Натри яблоко в кашу. Готово за 7 мин."
+      },
+      {
+        type: "Перекус · 10:30",
+        name: "Банан + тунец",
+        kcal: 210,
+        macros: {p:22, f:2, c:24},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Тунец", amount: "½ банки"},
+        ],
+        prep: "1 минута."
+      },
+      {
+        type: "Обед · 13:00",
+        name: "Куриный суп с рисом и овощами",
+        kcal: 580,
+        macros: {p:46, f:8, c:72},
+        ingredients: [
+          {name: "Куриное филе", amount: "200 г"},
+          {name: "Рис", amount: "50 г"},
+          {name: "Морковь, лук, зелень", amount: "по 1 шт"},
+          {name: "Соль, перец", amount: "по вкусу"},
+        ],
+        prep: "Свари бульон из куриного филе (20 мин), добавь рис и овощи, вари ещё 15 мин."
+      },
+      {
+        type: "Перекус · 16:00",
+        name: "Апельсин + яйца",
+        kcal: 200,
+        macros: {p:14, f:10, c:16},
+        ingredients: [
+          {name: "Апельсин", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "2 шт"},
+        ],
+        prep: "2 минуты."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Запечённая рыба (минтай/хек) с картофелем",
+        kcal: 560,
+        macros: {p:44, f:12, c:62},
+        ingredients: [
+          {name: "Минтай или хек", amount: "250 г"},
+          {name: "Картофель", amount: "250 г"},
+          {name: "Лимон, укроп", amount: "по вкусу"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Выложи рыбу и картофель в форму, сбрызни маслом, запеки при 200°C — 25 мин."
+      },
+      {
+        type: "Перекус · 21:30",
+        name: "Скумбрия + яблоко",
+        kcal: 230,
+        macros: {p:18, f:12, c:14},
+        ingredients: [
+          {name: "Скумбрия консервированная", amount: "100 г"},
+          {name: "Яблоко", amount: "1 шт"},
+        ],
+        prep: "Быстро."
+      },
+    ]
+  },
+  {
+    name: "СБ",
+    full: "Суббота",
+    meals: [
+      {
+        type: "Завтрак · 8:00",
+        name: "Большая яичница с овощами (5 яиц) + хлеб",
+        kcal: 580,
+        macros: {p:36, f:30, c:42},
+        ingredients: [
+          {name: "Яйца", amount: "5 шт"},
+          {name: "Болгарский перец, помидор", amount: "по 1 шт"},
+          {name: "Лук", amount: "½ шт"},
+          {name: "Хлеб", amount: "2 куска"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Обжарь овощи 3 мин, добавь яйца. Выходной — можно не торопиться!"
+      },
+      {
+        type: "Перекус · 11:00",
+        name: "Фруктовая тарелка",
+        kcal: 180,
+        macros: {p:2, f:0, c:42},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Яблоко", amount: "1 шт"},
+          {name: "Апельсин", amount: "1 шт"},
+        ],
+        prep: "Нарежь, наслаждайся."
+      },
+      {
+        type: "Обед · 13:30",
+        name: "Куриная грудка с рисом и свежим салатом",
+        kcal: 620,
+        macros: {p:52, f:10, c:76},
+        ingredients: [
+          {name: "Куриная грудка", amount: "200 г"},
+          {name: "Рис", amount: "80 г"},
+          {name: "Огурец, помидор, зелень, масло", amount: "150 г + 1 ч.л."},
+        ],
+        prep: "Стандартный обед."
+      },
+      {
+        type: "Перекус · 16:30",
+        name: "Тунец + 2 яйца + апельсин",
+        kcal: 280,
+        macros: {p:32, f:10, c:18},
+        ingredients: [
+          {name: "Тунец в собственном соку", amount: "½ банки"},
+          {name: "Яйца варёные", amount: "2 шт"},
+          {name: "Апельсин", amount: "1 шт"},
+        ],
+        prep: "5 минут."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Говяжий стейк с гречкой и овощами",
+        kcal: 640,
+        macros: {p:52, f:22, c:52},
+        ingredients: [
+          {name: "Говядина (стейк или отбивная)", amount: "200 г"},
+          {name: "Гречка", amount: "70 г"},
+          {name: "Помидор, огурец, зелень", amount: "150 г"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Обжарь говядину по 4-5 мин с каждой стороны. Гречка готова заранее."
+      },
+    ]
+  },
+  {
+    name: "ВС",
+    full: "Воскресенье",
+    meals: [
+      {
+        type: "Завтрак · 8:30",
+        name: "Овсянка с бананом и мёдом + 3 яйца",
+        kcal: 530,
+        macros: {p:32, f:14, c:68},
+        ingredients: [
+          {name: "Овсяные хлопья", amount: "80 г"},
+          {name: "Банан", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "3 шт"},
+          {name: "Мёд", amount: "1 ч.л."},
+        ],
+        prep: "5-7 минут."
+      },
+      {
+        type: "Перекус · 11:00",
+        name: "Яблоки + консервированная рыба",
+        kcal: 220,
+        macros: {p:20, f:8, c:18},
+        ingredients: [
+          {name: "Яблоко", amount: "2 шт"},
+          {name: "Скумбрия/тунец", amount: "100 г"},
+        ],
+        prep: "Быстро."
+      },
+      {
+        type: "Обед · 13:30",
+        name: "Куриные бёдра с картофелем (воскресный обед)",
+        kcal: 640,
+        macros: {p:48, f:16, c:72},
+        ingredients: [
+          {name: "Куриные бёдра без кожи", amount: "250 г"},
+          {name: "Картофель", amount: "280 г"},
+          {name: "Лук, морковь, чеснок", amount: "по вкусу"},
+          {name: "Оливковое масло", amount: "1 ч.л."},
+        ],
+        prep: "Запеки всё вместе при 200°C — 30 мин. Выходной — можно сделать красиво."
+      },
+      {
+        type: "Перекус · 17:00",
+        name: "Фруктовая тарелка + 2 яйца",
+        kcal: 250,
+        macros: {p:14, f:10, c:28},
+        ingredients: [
+          {name: "Банан", amount: "1 шт"},
+          {name: "Апельсин", amount: "1 шт"},
+          {name: "Яйца варёные", amount: "2 шт"},
+        ],
+        prep: "Подготовка к неделе."
+      },
+      {
+        type: "Ужин · 19:30",
+        name: "Лосось с рисом и свежим салатом",
+        kcal: 580,
+        macros: {p:42, f:20, c:54},
+        ingredients: [
+          {name: "Лосось/горбуша", amount: "200 г"},
+          {name: "Рис", amount: "70 г"},
+          {name: "Огурец, помидор, зелень, масло", amount: "150 г + 1 ч.л."},
+        ],
+        prep: "Обжарь рыбу, рис и салат готовы."
+      },
+      {
+        type: "Перекус · 21:30",
+        name: "Тунец + яблоко",
+        kcal: 160,
+        macros: {p:18, f:2, c:16},
+        ingredients: [
+          {name: "Тунец в собственном соку", amount: "½ банки"},
+          {name: "Яблоко", amount: "1 шт"},
+        ],
+        prep: "Последний приём. Спокойной ночи!"
+      },
+    ]
+  },
+];
+
+const workouts = [
+  {
+    day: "ПН",
+    title: "Тренировка A · Грудь + Трицепс + Плечи",
+    badge: "strength",
+    badgeText: "Силовая",
+    exercises: [
+      {num:"1", name:"Жим гантелей лёжа", detail:"3×10 · 13-15 кг (−15% после перерыва)", target:"Грудь"},
+      {num:"2", name:"Жим гантелей под углом 30°", detail:"3×10 · 10-12 кг", target:"Верх груди"},
+      {num:"3", name:"Кроссовер на тренажёре (сведение)", detail:"3×12 · лёгкий вес", target:"Грудь"},
+      {num:"4", name:"Французский жим с гантелями", detail:"3×12 · 8-10 кг", target:"Трицепс"},
+      {num:"5", name:"Разгибание на блоке (трицепс)", detail:"3×12", target:"Трицепс"},
+      {num:"6", name:"Жим гантелей сидя (плечи)", detail:"3×12 · 10-12 кг", target:"Плечи"},
+      {num:"7", name:"Разведение гантелей в стороны", detail:"3×15 · 6-8 кг", target:"Боковые дельты"},
+    ]
+  },
+  {
+    day: "ВТ",
+    title: "Падел-теннис · Кардио",
+    badge: "cardio",
+    badgeText: "Кардио",
+    exercises: [
+      {num:"🎾", name:"Падел-теннис", detail:"60-90 минут активной игры", target:"Сердечно-сосудистая система"},
+      {num:"~", name:"После игры: растяжка", detail:"10 мин на квадрицепс, плечи, спину", target:"Восстановление"},
+    ]
+  },
+  {
+    day: "СР",
+    title: "Тренировка B · Спина + Бицепс",
+    badge: "strength",
+    badgeText: "Силовая",
+    exercises: [
+      {num:"1", name:"Подтягивания", detail:"4×8-10 · без веса (твой базовый уровень)", target:"Широчайшие"},
+      {num:"2", name:"Тяга штанги в наклоне", detail:"3×8 · 35 кг (−15% после перерыва)", target:"Середина спины"},
+      {num:"3", name:"Горизонтальная тяга в тренажёре (рычажная)", detail:"3×12 · средний вес", target:"Широчайшие"},
+      {num:"4", name:"Тяга верхнего блока к груди", detail:"3×12", target:"Спина"},
+      {num:"5", name:"Тяга нижнего блока сидя", detail:"3×12", target:"Нижняя спина"},
+      {num:"6", name:"Сгибание рук с гантелями стоя", detail:"3×12 · 8-9 кг", target:"Бицепс"},
+      {num:"7", name:"«Молоток» с гантелями", detail:"3×12 · 8-9 кг", target:"Бицепс / брахиалис"},
+    ]
+  },
+  {
+    day: "ЧТ",
+    title: "Активный отдых / Лёгкое кардио",
+    badge: "rest",
+    badgeText: "Отдых",
+    exercises: [
+      {num:"✓", name:"13 000 шагов в привычном ритме", detail:"Не форсируй нагрузку — это день восстановления", target:"Активность"},
+      {num:"✓", name:"Растяжка или лёгкая йога", detail:"15-20 мин при желании", target:"Гибкость"},
+    ]
+  },
+  {
+    day: "ПТ",
+    title: "Тренировка C · Ноги + Кор",
+    badge: "strength",
+    badgeText: "Силовая",
+    exercises: [
+      {num:"1", name:"Приседания со штангой", detail:"4×6-8 · 45 кг (−10% после перерыва)", target:"Квадрицепс / ягодицы"},
+      {num:"2", name:"Становая тяга", detail:"3×6 · 45 кг · ФОКУС НА ТЕХНИКЕ", target:"Ягодицы / задняя поверхность бедра"},
+      {num:"3", name:"Жим ногами в тренажёре", detail:"3×12 · средний вес", target:"Квадрицепс"},
+      {num:"4", name:"Разгибание ног в тренажёре", detail:"3×15 · лёгкий вес", target:"Квадрицепс"},
+      {num:"5", name:"Сгибание ног в тренажёре лёжа", detail:"3×12", target:"Бицепс бедра"},
+      {num:"6", name:"Планка", detail:"3×45-60 сек", target:"Кор"},
+      {num:"7", name:"Скручивания на блоке / Roman Chair", detail:"3×15", target:"Пресс"},
+    ]
+  },
+  {
+    day: "СБ",
+    title: "Падел-теннис · Кардио",
+    badge: "cardio",
+    badgeText: "Кардио",
+    exercises: [
+      {num:"🎾", name:"Падел-теннис", detail:"60-90 минут", target:"Кардио"},
+      {num:"~", name:"После: растяжка", detail:"10 мин", target:"Восстановление"},
+    ]
+  },
+  {
+    day: "ВС",
+    title: "Полный отдых",
+    badge: "rest",
+    badgeText: "Отдых",
+    exercises: [
+      {num:"💤", name:"Восстановление", detail:"Сон 8-9 часов — это часть тренинга", target:"Рост"},
+      {num:"🥗", name:"Подготовь еду на неделю", detail:"Свари рис/гречку, порежь овощи, достань курицу из морозилки", target:"Питание"},
+    ]
+  },
+];
+
+// Render day selector
+const daySelector = document.getElementById('daySelector');
+const mealsContainer = document.getElementById('mealsContainer');
+
+days.forEach((day, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'day-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = day.name;
+  btn.onclick = () => {
+    document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMeals(i);
+  };
+  daySelector.appendChild(btn);
+});
+
+function renderMeals(dayIndex) {
+  const day = days[dayIndex];
+  mealsContainer.innerHTML = `<div class="meals-list">${day.meals.map((meal, mi) => `
+    <div class="meal-card">
+      <div class="meal-header" onclick="toggleMeal(this)" id="mh${dayIndex}_${mi}">
+        <div>
+          <div class="meal-type">${meal.type}</div>
+          <div class="meal-name">${meal.name}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="meal-kcal">${meal.kcal}<span> ккал</span></div>
+          <div class="toggle-icon">▼</div>
+        </div>
+      </div>
+      <div class="meal-body" id="mb${dayIndex}_${mi}">
+        <ul class="ingredients">
+          ${meal.ingredients.map(ing => `<li><span>${ing.name}</span><span class="ing-amount">${ing.amount}</span></li>`).join('')}
+        </ul>
+        <div class="macros-row">
+          <span><span class="dot dot-p"></span>Б: ${meal.macros.p}г</span>
+          <span><span class="dot dot-f"></span>Ж: ${meal.macros.f}г</span>
+          <span><span class="dot dot-c"></span>У: ${meal.macros.c}г</span>
+        </div>
+        <div class="prep-note">⏱ ${meal.prep}</div>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function toggleMeal(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  header.classList.toggle('open', !isOpen);
+}
+
+renderMeals(0);
+
+// Render workouts
+const wc = document.getElementById('workoutContainer');
+wc.innerHTML = workouts.map(w => `
+  <div class="workout-day">
+    <div class="wd-header">
+      <div class="wd-day">${w.day}</div>
+      <div class="wd-title">${w.title}</div>
+      <div class="wd-badge badge-${w.badge}">${w.badgeText}</div>
+    </div>
+    <div class="exercise-list">
+      ${w.exercises.map(ex => `
+        <div class="exercise-item">
+          <div class="ex-num">${ex.num}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-detail">${ex.detail}</div>
+          </div>
+          <div class="ex-target">${ex.target}</div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+`).join('');
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+</script>
+</body>
+</html>
